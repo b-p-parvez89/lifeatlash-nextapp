@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 
-export const maxDuration = 300;
+export const maxDuration = 250;
 
 const REQUEST_TIMEOUT_MS = 210000;
 const instructions = `Create a concise, factual species record from the supplied organism name. Return only one JSON object, with no markdown or commentary. Fill every listed applicable field. Use empty strings, [], null, or unknown where information is not reliably known. Keep descriptions under 25 words and arrays to at most 3 items. Use these sections and fields only:
