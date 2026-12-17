@@ -24,6 +24,19 @@ function cleanCategory(body) {
   };
 }
 
+export async function GET(_request, { params }) {
+  const { id } = await params;
+  if (!mongoose.isValidObjectId(id)) return NextResponse.json({ message: "Invalid category ID." }, { status: 400 });
+  try {
+    await connectDB();
+    const category = await Category.findById(id).lean();
+    if (!category) return NextResponse.json({ message: "Category not found." }, { status: 404 });
+    return NextResponse.json({ category });
+  } catch (error) {
+    return NextResponse.json({ message: error.message }, { status: 500 });
+  }
+}
+
 export async function PATCH(request, { params }) {
   if (!(await getSession())) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   try {

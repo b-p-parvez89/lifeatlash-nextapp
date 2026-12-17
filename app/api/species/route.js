@@ -11,7 +11,6 @@ function validationDetails(error) {
 
 export async function GET(request) {
   try {
-    if (!(await getSession())) return NextResponse.json({success:false,message:"Unauthorized"},{status:401});
     await connectDB();
     const { searchParams } = new URL(request.url);
     const page = Math.max(1, Number(searchParams.get("page") || 1));

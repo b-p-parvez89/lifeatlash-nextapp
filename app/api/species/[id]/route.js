@@ -10,10 +10,10 @@ function validationDetails(error) {
   return {};
 }
 export async function GET(_req,{params}) {
-  if (!(await getSession())) return NextResponse.json({success:false,message:"Unauthorized"},{status:401});
   await connectDB(); const {id}=await params;
-  if(!mongoose.isValidObjectId(id)) return NextResponse.json({success:false,message:"Invalid ID"},{status:400});
-  const item=await Species.findById(id).lean();
+  const item = mongoose.isValidObjectId(id)
+    ? await Species.findById(id).lean()
+    : await Species.findOne({ "identity.slug": id }).lean();
   if(!item) return NextResponse.json({success:false,message:"Not found"},{status:404});
   return NextResponse.json({success:true,data:item});
 }
