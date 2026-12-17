@@ -23,7 +23,6 @@ function cleanCategory(body) {
 }
 
 export async function GET() {
-  if (!(await getSession())) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   try {
     await connectDB();
     const categories = await Category.find().sort({ group: 1, "name.en": 1 }).lean();
