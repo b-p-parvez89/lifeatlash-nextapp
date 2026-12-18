@@ -42,19 +42,12 @@ export default function LanguageSwitcher({ locale }) {
     window.location.assign(`${pathname}${query ? `?${query}` : ""}${window.location.hash}`);
   }
 
-  const preservedParams = new URLSearchParams(queryString);
-  preservedParams.delete("lang");
-
-  return <form className="public-language-control" method="get" action={pathname}>
-    {[...preservedParams.entries()].map(([key, value], index) =>
-      <input key={`${key}-${index}`} type="hidden" name={key} value={value} />
-    )}
+  return <div className="public-language-control">
     <label>
       <span className="visually-hidden">{t(locale, "chooseLanguage")}</span>
-      <select aria-label={t(locale, "chooseLanguage")} name="lang" value={locale} onChange={changeLanguage}>
+      <select aria-label={t(locale, "chooseLanguage")} value={locale} onChange={changeLanguage}>
         {languages.map((language) => <option key={language.code} value={language.code}>{language.label}</option>)}
       </select>
     </label>
-    <button className="public-language-submit" type="submit" aria-label={t(locale, "chooseLanguage")}>→</button>
-  </form>;
+  </div>;
 }
