@@ -3,19 +3,34 @@ import { notFound } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import Category from "@/models/Category";
 import Species from "@/models/Species";
-import { PublicPageFrame, SpeciesCard } from "@/components/PublicSite";
+import { AdSenseSlot, PublicPageFrame, SpeciesCard } from "@/components/PublicSite";
+import { getLocale, localeAlternates, localizedHref, t } from "@/lib/public-i18n";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   const { key } = await params;
+  const search = await searchParams;
+  const locale = getLocale(search?.lang);
   await connectDB();
   const category = await Category.findOne({ key }).lean();
-  return { title: category?.name?.en || "Category" };
+  const title = category?.name?.[locale] || category?.name?.en || t(locale, "browseCategories");
+  const description = category
+    ? t(locale, "categoryMetaDescription").replace("{name}", title)
+    : t(locale, "browseCategories");
+  return {
+    title,
+    description,
+    alternates: localeAlternates(`/categories/${key}`, locale),
+    openGraph: { type: "website", title, description, url: localizedHref(`/categories/${key}`, locale), images: category?.imageUrl ? [category.imageUrl] : undefined },
+    twitter: { card: category?.imageUrl ? "summary_large_image" : "summary", title, description, images: category?.imageUrl ? [category.imageUrl] : undefined },
+  };
 }
 
-export default async function CategoryPage({ params }) {
+export default async function CategoryPage({ params, searchParams }) {
   const { key } = await params;
+  const search = await searchParams;
+  const locale = getLocale(search?.lang);
   await connectDB();
   const category = await Category.findOne({ key }).lean();
   if (!category) notFound();
@@ -24,25 +39,27 @@ export default async function CategoryPage({ params }) {
     "system.status": "published",
   }).sort({ "identity.commonName": 1 }).lean();
 
-  return <PublicPageFrame>
+  const categoryName = category.name?.[locale] || category.name?.en;
+  return <PublicPageFrame locale={locale}>
     <main className="public-content">
-      <Link className="public-back-link" href="/">← All categories</Link>
+      <Link className="public-back-link" href={localizedHref("/", locale)}>← {t(locale, "allCategories")}</Link>
       <section className="public-category-hero">
         {category.imageUrl
           ? <img src={category.imageUrl} alt="" className="public-category-hero-image" />
           : <div className="public-category-hero-image public-category-placeholder" aria-hidden="true">✦</div>}
         <div className="public-category-hero-copy">
-          <span className="public-eyebrow">{category.group === "explore" ? "Explore" : "Main category"}</span>
-          <h1>{category.name?.en}</h1>
-          {category.name?.bn && <p lang="bn">{category.name.bn}</p>}
-          <span className="public-section-note">{records.length} published {records.length === 1 ? "record" : "records"}</span>
+          <span className="public-eyebrow">{category.group === "explore" ? t(locale, "exploreCategory") : t(locale, "mainCategory")}</span>
+          <h1>{categoryName}</h1>
+          {category.name?.bn && locale !== "bn" && <p lang="bn">{category.name.bn}</p>}
+          <span className="public-section-note">{records.length} {records.length === 1 ? t(locale, "publishedRecord") : t(locale, "publishedRecords")}</span>
         </div>
       </section>
       <section className="public-section category-records-section">
-        <div className="public-section-heading"><div><span className="public-eyebrow">The collection</span><h2>Explore {category.name?.en}</h2></div></div>
+        <div className="public-section-heading"><div><span className="public-eyebrow">{t(locale, "collection")}</span><h2>{t(locale, "exploreCategory")} {categoryName}</h2></div></div>
+        <AdSenseSlot />
         {records.length
-          ? <div className="public-species-grid">{records.map((record) => <SpeciesCard key={String(record._id)} record={record} category={category} />)}</div>
-          : <p className="public-empty">There are no published records in this category yet.</p>}
+          ? <div className="public-species-grid">{records.map((record) => <SpeciesCard key={String(record._id)} record={record} category={category} locale={locale} />)}</div>
+          : <p className="public-empty">{t(locale, "noCategorySpecies")}</p>}
       </section>
     </main>
   </PublicPageFrame>;

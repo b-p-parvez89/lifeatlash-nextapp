@@ -14,12 +14,28 @@ Plants, animals, mammals, birds, reptiles, amphibians, fish, insects, arachnids,
 - Cloudinary media metadata fields
 - Multilingual description fields
 - Search by common name, Bangla name, scientific name and record ID
+- Public category pages, searchable and paginated species catalogue, and detailed species records
+- Public interface localization in English, Bengali, Hindi, Arabic, Spanish, French, Simplified Chinese and Portuguese
+- Dynamic SEO metadata, canonical URLs, structured data, sitemap and robots rules
+- Optional, environment-configured Google AdSense units
 
 ## Run
 1. Copy `.env.example` to `.env.local`.
-2. Set MongoDB Atlas credentials and admin login.
+2. Set MongoDB Atlas credentials and admin login. Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin before deployment.
 3. Run `npm install` then `npm run dev`.
 4. Open `http://localhost:3000/login`.
+
+### Public site and search indexing
+
+The public site is available at `/`, `/categories/[key]`, `/species`, and `/species/[slug]`. The species catalogue supports name/record-ID search and pagination. Public records marked `seo.seoIndex: false` are excluded from indexing and the generated sitemap. Set `NEXT_PUBLIC_SITE_URL` to the live canonical origin so metadata, structured data, and `sitemap.xml` use the correct URLs. `/robots.txt` excludes admin, API, and login routes.
+
+The public language selector preserves the current page and uses `?lang=en|bn|hi|ar|es|fr|zh|pt`. Interface text is translated for all eight languages; category and species content uses saved translations when available and falls back to English. The dynamic sitemap caches its database-derived entries for one hour.
+
+The homepage banner uses a locally stored, brightness-adjusted photograph by Noah Buscher ([Unsplash source](https://unsplash.com/photos/hands-holding-small-plant-seedling-in-soil-x8ZStukS2PM); [Unsplash License](https://unsplash.com/license)).
+
+### Google AdSense
+
+AdSense is disabled by default. After the site is approved by Google, configure `NEXT_PUBLIC_ADSENSE_ENABLED=true`, `NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-...`, and `NEXT_PUBLIC_ADSENSE_SLOT=...`, then redeploy. The same responsive ad slot is used on public catalogue, category, and species pages; the AdSense account meta tag is emitted when a client ID is configured. Configure Google's required certified consent management platform and regional privacy controls before enabling ads where required. The privacy page describes whether ads are currently enabled. Ad serving and approval remain subject to Google's policies and account review.
 
 ## Visual image matching API
 
@@ -50,7 +66,7 @@ Run focused tests with `npm run test:identify`. With MongoDB configured and at l
 CLIP is a general-purpose visual model, not a species-trained classifier. Similar-looking species, image backgrounds, lighting, scale, lifecycle, and geographic coverage can yield misleading similarities; the best returned record is only a candidate, and no-match is possible. It cannot reliably identify microscope-only organisms such as bacteria without suitable microscope reference images and a model trained or validated for that imaging domain. Do not use this endpoint as a substitute for expert or laboratory identification.
 
 ## Notes
-- This is an admin/backend starter, not a complete public mobile/web consumer app.
+- The public web catalogue is included alongside the admin/backend tools; it is not a mobile app.
 - The universal model supports common organism data and domain-specific details through structured shared fields and `customFields`. For very large production deployments, split high-volume subdomains into dedicated collections and use referenced translation/media collections.
 - Mineral, rock, fossil and ecosystem catalogues are not biological species. They should be modelled as separate `NatureEntity` types/collections rather than forcing them into the biological Species taxonomy.
 - Cloudinary signed upload endpoints, production RBAC, audit logs, CSRF protection, rate limiting, schema validation and tests remain to be implemented before public production deployment.
