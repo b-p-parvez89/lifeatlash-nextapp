@@ -6,15 +6,20 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:identify": "node --experimental-default-type=module --test tests/identify.test.js",
+    "identify:refresh": "node --env-file-if-exists=.env.local --experimental-default-type=module scripts/refresh-species-embeddings.js",
+    "test:identify:integration": "node --env-file-if-exists=.env.local --experimental-default-type=module scripts/test-identify-integration.js"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "bcryptjs": "^2.4.3",
     "cloudinary": "^2.5.1",
     "jose": "^5.9.6",
     "mongoose": "^9.13.6",
     "next": "^16.5.3",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "sharp": "^0.35.6"
   }
 }
