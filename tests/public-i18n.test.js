@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getLocale, languages, localeAlternates, localizedHref, missingTranslationKeys, speciesValue, t } from "../lib/public-i18n.js";
+import { getBrowserLocale, getLocale, languages, localeAlternates, localizedHref, missingTranslationKeys, speciesValue, t } from "../lib/public-i18n.js";
 
 test("all public interface messages exist in each supported language", () => {
   for (const { code } of languages) {
@@ -11,6 +11,12 @@ test("all public interface messages exist in each supported language", () => {
 test("unsupported locales fall back to English", () => {
   assert.equal(getLocale("de"), "en");
   assert.equal(t("de", "navSpecies"), t("en", "navSpecies"));
+});
+
+test("browser locales match supported language tags in preference order", () => {
+  assert.equal(getBrowserLocale(["de-DE", "fr-CA"]), "fr");
+  assert.equal(getBrowserLocale(["zh-Hans-CN"]), "zh");
+  assert.equal(getBrowserLocale(["de-DE"]), "en");
 });
 
 test("language links preserve the current route, query and fragment", () => {

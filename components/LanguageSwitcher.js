@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { languages, t } from "@/lib/public-i18n";
+import { getBrowserLocale, languages, t } from "@/lib/public-i18n";
 
 const languageStorageKey = "lifeatlas.locale";
+const browserLanguageStorageKey = "lifeatlas.browser-locale";
 
 export default function LanguageSwitcher({ locale }) {
   const pathname = usePathname();
@@ -12,32 +13,52 @@ export default function LanguageSwitcher({ locale }) {
   const queryString = searchParams.toString();
 
   useEffect(() => {
-    const storedLocale = window.localStorage.getItem(languageStorageKey);
-    const validStoredLocale = languages.some((language) => language.code === storedLocale);
-    const params = new URLSearchParams(queryString);
-    const hasExplicitLocale = params.has("lang");
+    function syncLanguage() {
+      const browserLocale = getBrowserLocale([
+        ...(window.navigator.languages || []),
+        window.navigator.language,
+      ]);
+      const storedLocale = window.localStorage.getItem(languageStorageKey);
+      const previousBrowserLocale = window.localStorage.getItem(browserLanguageStorageKey);
+      const validStoredLocale = languages.some((language) => language.code === storedLocale);
+      const params = new URLSearchParams(queryString);
+      const hasExplicitLocale = params.has("lang");
+      const browserLanguageChanged = previousBrowserLocale && previousBrowserLocale !== browserLocale;
+      const nextLocale = browserLanguageChanged || !previousBrowserLocale || !validStoredLocale
+        ? browserLocale
+        : storedLocale;
 
-    if (hasExplicitLocale) {
-      window.localStorage.setItem(languageStorageKey, locale);
-      return;
+      window.localStorage.setItem(browserLanguageStorageKey, browserLocale);
+      if (hasExplicitLocale && !browserLanguageChanged) {
+        window.localStorage.setItem(languageStorageKey, locale);
+        return;
+      }
+
+      if (nextLocale !== locale) {
+        window.localStorage.setItem(languageStorageKey, nextLocale);
+        params.set("lang", nextLocale);
+        const query = params.toString();
+        window.location.replace(`${pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+        return;
+      }
+
+      window.localStorage.setItem(languageStorageKey, nextLocale);
     }
 
-    if (validStoredLocale && storedLocale !== locale) {
-      params.set("lang", storedLocale);
-      const query = params.toString();
-      window.location.replace(`${pathname}${query ? `?${query}` : ""}${window.location.hash}`);
-      return;
-    }
-
-    if (!validStoredLocale) window.localStorage.setItem(languageStorageKey, locale);
+    syncLanguage();
+    window.addEventListener("languagechange", syncLanguage);
+    return () => window.removeEventListener("languagechange", syncLanguage);
   }, [locale, pathname, queryString]);
 
   function changeLanguage(event) {
     const params = new URLSearchParams(searchParams.toString());
     const nextLocale = event.target.value;
     window.localStorage.setItem(languageStorageKey, nextLocale);
-    if (nextLocale === "en") params.delete("lang");
-    else params.set("lang", nextLocale);
+    window.localStorage.setItem(browserLanguageStorageKey, getBrowserLocale([
+      ...(window.navigator.languages || []),
+      window.navigator.language,
+    ]));
+    params.set("lang", nextLocale);
     const query = params.toString();
     window.location.assign(`${pathname}${query ? `?${query}` : ""}${window.location.hash}`);
   }
