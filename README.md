@@ -31,6 +31,12 @@ The public site is available at `/`, `/categories/[key]`, `/species`, and `/spec
 
 The public language selector preserves the current page and uses `?lang=en|bn|hi|ar|es|fr|zh|pt`. Interface text is translated for all eight languages; category and species content uses saved translations when available and falls back to English. The dynamic sitemap caches its database-derived entries for one hour.
 
+### Render deployment and admin login
+
+For a Render Node web service, use `npm run build` as the build command and `npm run start` as the start command. Do not use `npm run dev` for deployment; it runs the development server and expects a working Hot Module Replacement WebSocket.
+
+Set `MONGODB_URI`, `MONGODB_DB_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and a stable `JWT_SECRET` of at least 32 characters in the Render service's environment settings. The first successful login with `ADMIN_EMAIL` and `ADMIN_PASSWORD` creates an admin document in MongoDB with a bcrypt-hashed password. Later logins use that database record. Never store or commit the plain-text password in the database or source control. The local `.env.local` file is not available to Render.
+
 The homepage banner uses a locally stored, brightness-adjusted photograph by Noah Buscher ([Unsplash source](https://unsplash.com/photos/hands-holding-small-plant-seedling-in-soil-x8ZStukS2PM); [Unsplash License](https://unsplash.com/license)).
 
 ### Google AdSense
