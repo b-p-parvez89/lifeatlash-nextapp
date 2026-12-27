@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getBrowserLocale, getLocale, languages, localeAlternates, localizedHref, missingTranslationKeys, speciesValue, t } from "../lib/public-i18n.js";
+import { getBrowserLocale, getLocale, languageHref, languages, localeAlternates, localizedHref, missingTranslationKeys, speciesValue, t } from "../lib/public-i18n.js";
 
 test("all public interface messages exist in each supported language", () => {
   for (const { code } of languages) {
@@ -22,6 +22,11 @@ test("browser locales match supported language tags in preference order", () => 
 test("language links preserve the current route, query and fragment", () => {
   assert.equal(localizedHref("/species?q=oak&page=2#results", "fr"), "/species?q=oak&page=2&lang=fr#results");
   assert.equal(localizedHref("/species", "en"), "/species");
+});
+
+test("language menu links preserve the route and explicitly select English", () => {
+  assert.equal(languageHref("/species?q=oak&page=2#results", "hi"), "/species?q=oak&page=2&lang=hi#results");
+  assert.equal(languageHref("/species?lang=bn", "en"), "/species?lang=en");
 });
 
 test("localized metadata has a matching canonical and language alternates", () => {

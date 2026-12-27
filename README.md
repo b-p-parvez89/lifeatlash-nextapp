@@ -29,7 +29,7 @@ Plants, animals, mammals, birds, reptiles, amphibians, fish, insects, arachnids,
 
 The public site is available at `/`, `/categories/[key]`, `/species`, and `/species/[slug]`. The species catalogue supports name/record-ID search and pagination. Public records marked `seo.seoIndex: false` are excluded from indexing and the generated sitemap. Set `NEXT_PUBLIC_SITE_URL` to the live canonical origin so metadata, structured data, and `sitemap.xml` use the correct URLs. `/robots.txt` excludes admin, API, and login routes.
 
-The public language selector preserves the current page and uses `?lang=en|bn|hi|ar|es|fr|zh|pt`. Interface text is translated for all eight languages; category and species content uses saved translations when available and falls back to English. The dynamic sitemap caches its database-derived entries for one hour.
+The public language menu uses regular links that preserve the current page and query parameters, and selects a language with `?lang=en|bn|hi|ar|es|fr|zh|pt`; changing languages does not depend on client-side event handlers. Interface text is translated for all eight languages; category and species content uses saved translations when available and falls back to English. The dynamic sitemap caches its database-derived entries for one hour.
 
 ### Render deployment and admin login
 

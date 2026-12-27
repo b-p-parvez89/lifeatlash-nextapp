@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { getBrowserLocale, languages, t } from "@/lib/public-i18n";
+import { getBrowserLocale, languageHref, languages, t } from "@/lib/public-i18n";
 
 const languageStorageKey = "lifeatlas.locale";
 const browserLanguageStorageKey = "lifeatlas.browser-locale";
@@ -29,7 +29,7 @@ export default function LanguageSwitcher({ locale }) {
         : storedLocale;
 
       window.localStorage.setItem(browserLanguageStorageKey, browserLocale);
-      if (hasExplicitLocale && !browserLanguageChanged) {
+      if (hasExplicitLocale) {
         window.localStorage.setItem(languageStorageKey, locale);
         return;
       }
@@ -50,25 +50,23 @@ export default function LanguageSwitcher({ locale }) {
     return () => window.removeEventListener("languagechange", syncLanguage);
   }, [locale, pathname, queryString]);
 
-  function changeLanguage(event) {
-    const params = new URLSearchParams(searchParams.toString());
-    const nextLocale = event.target.value;
-    window.localStorage.setItem(languageStorageKey, nextLocale);
-    window.localStorage.setItem(browserLanguageStorageKey, getBrowserLocale([
-      ...(window.navigator.languages || []),
-      window.navigator.language,
-    ]));
-    params.set("lang", nextLocale);
-    const query = params.toString();
-    window.location.assign(`${pathname}${query ? `?${query}` : ""}${window.location.hash}`);
-  }
+  const currentLanguage = languages.find((language) => language.code === locale);
+  const currentUrl = `${pathname}${queryString ? `?${queryString}` : ""}`;
 
   return <div className="public-language-control">
-    <label>
-      <span className="visually-hidden">{t(locale, "chooseLanguage")}</span>
-      <select aria-label={t(locale, "chooseLanguage")} value={locale} onChange={changeLanguage}>
-        {languages.map((language) => <option key={language.code} value={language.code}>{language.label}</option>)}
-      </select>
-    </label>
+    <details className="public-language-menu">
+      <summary aria-label={t(locale, "chooseLanguage")} title={t(locale, "chooseLanguage")}>
+        <span>{currentLanguage?.label || languages[0].label}</span>
+        <span aria-hidden="true">⌄</span>
+      </summary>
+      <div className="public-language-options">
+        {languages.map((language) => <a
+          key={language.code}
+          href={languageHref(currentUrl, language.code)}
+          hrefLang={language.code}
+          aria-current={language.code === locale ? "page" : undefined}
+        >{language.label}</a>)}
+      </div>
+    </details>
   </div>;
 }
