@@ -37,7 +37,8 @@ export default async function CategoryPage({ params, searchParams }) {
   const records = await Species.find({
     "identity.categoryId": category._id,
     "system.status": "published",
-  }).sort({ "identity.commonName": 1 }).lean();
+  }).select("identity.slug identity.commonName identity.commonNameBn identity.scientificName identity.shortDescription identity.commonNames identity.categoryId translations.identity.commonName translations.identity.shortDescription media.coverImage")
+    .sort({ "identity.commonName": 1 }).lean();
 
   const categoryName = category.name?.[locale] || category.name?.en;
   return <PublicPageFrame locale={locale}>

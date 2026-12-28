@@ -228,6 +228,9 @@ SpeciesSchema.index({ "identity.commonName": "text", "identity.commonNameBn": "t
 SpeciesSchema.index({ "identity.organismGroup": 1, "system.status": 1 });
 SpeciesSchema.index({ "taxonomy.family": 1, "taxonomy.genus": 1 });
 SpeciesSchema.index({ "system.status": 1, "system.isFeatured": -1 });
+SpeciesSchema.index({ "system.status": 1, "system.isFeatured": -1, "identity.commonName": 1 });
+SpeciesSchema.index({ "identity.categoryId": 1, "system.status": 1, "identity.commonName": 1 });
+SpeciesSchema.index({ "system.status": 1, updatedAt: -1 });
 
 // Replace the cached dev model when a field changes shape (for example String to localized subdocument).
 const cachedVerificationNotes = models.Species?.schema.path("verification.verificationNotes");

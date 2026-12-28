@@ -48,13 +48,14 @@ export default async function SpeciesIndexPage({ searchParams }) {
   const totalPages = Math.ceil(total / pageSize);
   const page = Math.min(requestedPageNumber, Math.max(totalPages, 1));
   const records = await Species.find(filter)
+    .select("identity.slug identity.commonName identity.commonNameBn identity.scientificName identity.shortDescription identity.commonNames identity.categoryId translations.identity.commonName translations.identity.shortDescription media.coverImage system.isFeatured")
     .sort({ "system.isFeatured": -1, "identity.commonName": 1 })
     .skip((page - 1) * pageSize)
     .limit(pageSize)
     .lean();
   const categoryIds = records.map((record) => record.identity?.categoryId).filter(Boolean);
   const categories = categoryIds.length
-    ? await Category.find({ _id: { $in: categoryIds } }).lean()
+    ? await Category.find({ _id: { $in: categoryIds } }).select("name").lean()
     : [];
   const categoriesById = new Map(categories.map((category) => [String(category._id), category]));
   const pageLink = (pageNumber) => localizedHref(`/species?${new URLSearchParams({

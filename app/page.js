@@ -30,8 +30,10 @@ export default async function HomePage({ searchParams }) {
   try {
     await connectDB();
     [categories, species] = await Promise.all([
-      Category.find({ key: { $exists: true, $ne: "" } }).sort({ group: 1, "name.en": 1 }).lean(),
-      Species.find({ "system.status": "published" }).sort({ updatedAt: -1 }).limit(8).lean(),
+      Category.find({ key: { $exists: true, $ne: "" } }).select("key group name imageUrl").sort({ group: 1, "name.en": 1 }).lean(),
+      Species.find({ "system.status": "published" })
+        .select("identity.slug identity.commonName identity.commonNameBn identity.scientificName identity.shortDescription identity.commonNames identity.categoryId translations.identity.commonName translations.identity.shortDescription media.coverImage")
+        .sort({ updatedAt: -1 }).limit(8).lean(),
     ]);
   } catch {
     databaseError = true;

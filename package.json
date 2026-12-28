@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "seed:admin": "node --env-file-if-exists=.env.local --experimental-default-type=module scripts/seed-admin.js",
     "test:identify": "node --experimental-default-type=module --test tests/identify.test.js",
     "identify:refresh": "node --env-file-if-exists=.env.local --experimental-default-type=module scripts/refresh-species-embeddings.js",
     "test:identify:integration": "node --env-file-if-exists=.env.local --experimental-default-type=module scripts/test-identify-integration.js"
