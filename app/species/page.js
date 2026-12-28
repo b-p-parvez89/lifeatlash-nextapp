@@ -11,13 +11,19 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ searchParams }) {
   const search = await searchParams;
   const locale = getLocale(search?.lang);
+  const query = typeof search?.q === "string" ? search.q.trim() : "";
+  const requestedPage = Number.parseInt(search?.page, 10);
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 1 ? requestedPage : 1;
+  const canonicalPath = !query && page > 1 ? `/species?page=${page}` : "/species";
   const title = t(locale, "catalogueTitle");
   const description = t(locale, "catalogueDescription");
   return {
     title,
     description,
-    alternates: localeAlternates("/species", locale),
-    openGraph: { title, description, url: localizedHref("/species", locale) },
+    alternates: localeAlternates(canonicalPath, locale),
+    openGraph: { title, description, url: localizedHref(canonicalPath, locale) },
+    twitter: { card: "summary", title, description },
+    ...(query ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

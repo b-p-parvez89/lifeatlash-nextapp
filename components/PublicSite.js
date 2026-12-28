@@ -44,7 +44,7 @@ export function SpeciesCard({ record, category, locale = "en" }) {
   return <Link className="public-species-card" href={localizedHref(`/species/${record.identity.slug}`, locale)}>
     <div className="public-species-image-wrap">
       {image
-        ? <img className="public-species-image" src={image} alt={commonName} />
+        ? <img className="public-species-image" src={image} alt={commonName} loading="lazy" decoding="async" />
         : <div className="public-image-placeholder">LifeAtlas</div>}
       {category?.name?.en && <span className="public-card-tag">{category.name?.[locale] || category.name.en}</span>}
     </div>

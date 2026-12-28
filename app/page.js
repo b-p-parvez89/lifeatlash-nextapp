@@ -4,6 +4,7 @@ import Category from "@/models/Category";
 import Species from "@/models/Species";
 import { connectDB } from "@/lib/db";
 import { AdSenseSlot, PublicPageFrame, SpeciesCard } from "@/components/PublicSite";
+import { absoluteUrl, escapeJsonLd } from "@/lib/site-config";
 import { getLocale, localeAlternates, localizedHref, t } from "@/lib/public-i18n";
 
 export const dynamic = "force-dynamic";
@@ -44,12 +45,17 @@ export default async function HomePage({ searchParams }) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "LifeAtlas",
-    url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    url: absoluteUrl("/"),
     description: "Discover plants, animals and biodiversity with source-linked species records.",
+    publisher: {
+      "@type": "Organization",
+      name: "LifeAtlas",
+      url: absoluteUrl("/"),
+    },
   };
 
   return <PublicPageFrame locale={locale}>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeJsonLd(structuredData) }} />
     <main>
       <section className="public-hero">
         <div className="public-hero-copy">

@@ -9,6 +9,12 @@ import { getLocale, localeAlternates, localizedHref, localizedValue, speciesValu
 
 export const dynamic = "force-dynamic";
 
+function getSpeciesCanonical(record, slug, locale) {
+  return locale === "en" && record.seo?.canonicalUrl
+    ? record.seo.canonicalUrl
+    : localizedHref(`/species/${slug}`, locale);
+}
+
 export async function generateMetadata({ params, searchParams }) {
   const { slug } = await params;
   const search = await searchParams;
@@ -23,9 +29,7 @@ export async function generateMetadata({ params, searchParams }) {
     || speciesValue(record, "identity.shortDescription", locale)
     || t(locale, "speciesMetaFallback").replace("{name}", title);
   const image = record.seo?.ogImage || record.media?.coverImage?.secureUrl || record.media?.coverImage?.url;
-  const canonical = locale === "en" && record.seo?.canonicalUrl
-    ? record.seo.canonicalUrl
-    : localizedHref(`/species/${slug}`, locale);
+  const canonical = getSpeciesCanonical(record, slug, locale);
   return {
     title,
     description,
@@ -105,6 +109,7 @@ export default async function SpeciesDetailPage({ params, searchParams }) {
   const audioMedia = (media.audios || []).filter((item) => item?.secureUrl || item?.url);
   const commonName = speciesValue(record, "identity.commonName", locale) || record.identity?.commonNameBn || record.identity?.scientificName;
   const categoryName = category?.name?.[locale] || category?.name?.en;
+  const canonical = getSpeciesCanonical(record, slug, locale);
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Taxon",
@@ -113,15 +118,36 @@ export default async function SpeciesDetailPage({ params, searchParams }) {
     taxonRank: "Species",
     description: record.seo?.metaDescription || localizedDescription || undefined,
     image: image || undefined,
-    url: absoluteUrl(`/species/${slug}`),
+    url: absoluteUrl(canonical),
     identifier: record.identity?.recordId || undefined,
     sameAs: sources.map((source) => source.url).filter(Boolean),
+  };
+  const breadcrumbItems = [
+    { "@type": "ListItem", position: 1, name: "LifeAtlas", item: absoluteUrl(localizedHref("/", locale)) },
+    ...(category?.key ? [{
+      "@type": "ListItem",
+      position: 2,
+      name: categoryName,
+      item: absoluteUrl(localizedHref(`/categories/${category.key}`, locale)),
+    }] : []),
+    {
+      "@type": "ListItem",
+      position: category?.key ? 3 : 2,
+      name: commonName,
+      item: absoluteUrl(canonical),
+    },
+  ];
+  const breadcrumbData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbItems,
   };
 
   return <PublicPageFrame locale={locale}>
     <main className="public-content">
       <Link className="public-back-link" href={category?.key ? localizedHref(`/categories/${category.key}`, locale) : localizedHref("/", locale)}>← {categoryName || t(locale, "allCategories")}</Link>
       {record.seo?.structuredDataEnabled !== false && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeJsonLd(structuredData) }} />}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeJsonLd(breadcrumbData) }} />
       <AdSenseSlot />
       <article className="public-record">
         <header className="public-record-header">
@@ -132,7 +158,7 @@ export default async function SpeciesDetailPage({ params, searchParams }) {
             <p className="public-record-scientific"><i>{record.identity?.scientificName}</i></p>
           </div>
           {image && <div className="public-record-cover">
-            <img className="public-record-image" src={image} alt={commonName} />
+            <img className="public-record-image" src={image} alt={commonName} fetchPriority="high" />
             {(media.coverImage?.credit || media.coverImage?.license || media.coverImage?.sourceUrl) && <small>
               {[media.coverImage.credit, media.coverImage.license].filter(Boolean).join(" · ")} {media.coverImage.sourceUrl && <a href={media.coverImage.sourceUrl} target="_blank" rel="noreferrer">{t(locale, "photoSource")}</a>}
             </small>}
@@ -179,7 +205,7 @@ export default async function SpeciesDetailPage({ params, searchParams }) {
         {(imageMedia.length || videoMedia.length || audioMedia.length) > 0 && <section className="public-record-section">
           <span className="public-eyebrow">{t(locale, "media")}</span>
           {imageMedia.length > 0 && <div className="public-media-grid">{imageMedia.map((item, index) => <figure className="public-media-card" key={`${item.secureUrl || item.url}-${index}`}>
-            <img src={item.secureUrl || item.url} alt={item.altText || item.title || commonName || t(locale, "speciesPhoto")} />
+            <img src={item.secureUrl || item.url} alt={item.altText || item.title || commonName || t(locale, "speciesPhoto")} loading="lazy" decoding="async" />
             {(item.credit || item.license || item.sourceUrl) && <figcaption>
               {item.credit && <span>{item.credit}</span>}
               {item.license && <span>{item.license}</span>}

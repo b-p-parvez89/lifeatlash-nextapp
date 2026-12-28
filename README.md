@@ -27,7 +27,9 @@ Plants, animals, mammals, birds, reptiles, amphibians, fish, insects, arachnids,
 
 ### Public site and search indexing
 
-The public site is available at `/`, `/categories/[key]`, `/species`, and `/species/[slug]`. The species catalogue supports name/record-ID search and pagination. Public records marked `seo.seoIndex: false` are excluded from indexing and the generated sitemap. Set `NEXT_PUBLIC_SITE_URL` to the live canonical origin so metadata, structured data, and `sitemap.xml` use the correct URLs. `/robots.txt` excludes admin, API, and login routes.
+The public site is available at `/`, `/categories/[key]`, `/species`, and `/species/[slug]`. The species catalogue supports name/record-ID search and pagination. Search-result URLs are marked `noindex,follow`; numbered catalogue pages have their own canonical URLs. Public records marked `seo.seoIndex: false` are excluded from indexing and the generated sitemap. Species pages support custom canonical URLs, but only same-origin canonical URLs are listed in the sitemap. Set `NEXT_PUBLIC_SITE_URL` to the live HTTPS canonical origin so metadata, structured data, and `sitemap.xml` use the correct host. `/robots.txt` excludes admin, API, and login routes. After deployment, verify the canonical host and sitemap, then submit `/sitemap.xml` to Google Search Console and Bing Webmaster Tools.
+
+Public pages include localized title/description and social metadata. Species and category pages emit breadcrumb structured data, and species records emit Taxon structured data when enabled in the admin editor.
 
 The public language menu uses regular links that preserve the current page and query parameters, and selects a language with `?lang=en|bn|hi|ar|es|fr|zh|pt`; changing languages does not depend on client-side event handlers. Interface text is translated for all eight languages; category and species content uses saved translations when available and falls back to English. The dynamic sitemap caches its database-derived entries for one hour.
 

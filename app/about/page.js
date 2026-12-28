@@ -1,13 +1,17 @@
 import { PublicPageFrame } from "@/components/PublicSite";
-import { getLocale, localeAlternates, t } from "@/lib/public-i18n";
+import { getLocale, localeAlternates, localizedHref, t } from "@/lib/public-i18n";
 
 export async function generateMetadata({ searchParams }) {
   const search = await searchParams;
   const locale = getLocale(search?.lang);
+  const title = t(locale, "aboutTitle");
+  const description = t(locale, "aboutIntro");
   return {
-    title: t(locale, "aboutTitle"),
-    description: t(locale, "aboutIntro"),
+    title,
+    description,
     alternates: localeAlternates("/about", locale),
+    openGraph: { type: "website", title, description, url: localizedHref("/about", locale) },
+    twitter: { card: "summary", title, description },
   };
 }
 

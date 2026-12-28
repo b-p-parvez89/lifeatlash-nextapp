@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { connectDB } from "@/lib/db";
 import Category from "@/models/Category";
 import Species from "@/models/Species";
-import { absoluteUrl } from "@/lib/site-config";
+import { absoluteUrl, siteUrl } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +32,24 @@ const getSitemapRecords = unstable_cache(
   { revalidate: 3600, tags: ["sitemap"] },
 );
 
+function getSpeciesSitemapEntry(record) {
+  const configuredCanonical = typeof record.canonicalUrl === "string" ? record.canonicalUrl.trim() : "";
+  let url;
+  try {
+    url = new URL(configuredCanonical || `/species/${record.slug}`, siteUrl);
+  } catch (error) {
+    console.warn(`Skipping species sitemap entry with an invalid canonical URL: ${record.slug}`, error);
+    return null;
+  }
+  if (url.origin !== siteUrl.origin || url.search || url.hash) return null;
+  return {
+    url: url.toString(),
+    lastModified: record.lastModified,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  };
+}
+
 export default async function sitemap() {
   const { categories, species } = await getSitemapRecords();
   return [
@@ -45,11 +63,6 @@ export default async function sitemap() {
       changeFrequency: "weekly",
       priority: 0.7,
     })),
-    ...species.map((record) => ({
-      url: absoluteUrl(record.canonicalUrl || `/species/${record.slug}`),
-      lastModified: record.lastModified,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    })),
+    ...species.map(getSpeciesSitemapEntry).filter(Boolean),
   ];
 }
